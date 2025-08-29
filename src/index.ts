@@ -1,0 +1,20 @@
+// =================================================================
+import express from 'express';
+import dotenv from 'dotenv';
+import cors from 'cors';
+import path from 'path';
+import { rateLimit } from 'express-rate-limit';
+import mainRouter from './api';
+import { errorHandler } from './middlewares/errorHandler';
+dotenv.config();
+const app = express();
+const PORT = process.env.PORT || 3000;
+app.use(cors({ origin: '*' }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100, standardHeaders: true, legacyHeaders: false }));
+app.get('/', (req, res) => res.send('Welcome to Toko Kopi Digital API! ☕️'));
+app.use('/api/v1', mainRouter);
+app.use(errorHandler);
+app.listen(PORT, () => console.log(`🚀 Server is running on http://localhost:${PORT}`));
